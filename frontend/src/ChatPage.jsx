@@ -10,6 +10,7 @@ const MEDIA_URL_REFRESH_MS = 50 * 60 * 1000;
 
 export default function ChatPage() {
   const user = useAuthStore((state) => state.user);
+  const presenceError = useAuthStore((state) => state.presenceError);
   const [members, setMembers] = useState([]);
   const [messages, setMessages] = useState([]);
   const [wallpaper, setWallpaper] = useState(null);
@@ -112,6 +113,7 @@ export default function ChatPage() {
   }, [messages.at(-1)?.id]);
 
   const ownMember = members.find((member) => member.id === user?.id);
+  const partner = members.find((member) => member.id !== user?.id);
 
   async function sendText(event) {
     event.preventDefault();
@@ -246,7 +248,7 @@ export default function ChatPage() {
   return <main className="chat-page">
     <header className="home-topbar"><Link className="brand brand-compact" to="/home"><span className="brand-mark"><Heart size={16} strokeWidth={1.7} /></span><span>hideout<span className="brand-light">-connect</span></span></Link><Link className="chat-back" to="/home"><ArrowLeft size={15} /> Your HideOUT</Link><div className="chat-settings"><input ref={profileInputRef} className="visually-hidden" type="file" accept="image/jpeg,image/png" onChange={changePhoto} /><input ref={wallpaperInputRef} className="visually-hidden" type="file" accept="image/jpeg,image/png" onChange={changeWallpaper} /><button className="button button-outline" onClick={() => profileInputRef.current?.click()} disabled={photoBusy}>{photoBusy ? 'Saving photo…' : 'Change my photo'}</button><button className="button button-outline" onClick={() => wallpaperInputRef.current?.click()} disabled={wallpaperBusy}>{wallpaperBusy ? 'Saving…' : 'Change wallpaper'}</button>{wallpaper?.id && <button className="icon-button" onClick={removeWallpaper} disabled={wallpaperBusy} aria-label="Remove shared wallpaper"><Trash2 size={16} /></button>}</div></header>
     <section className="chat-layout">
-      <header className="chat-conversation-head"><div className="chat-member-faces">{members.map((member) => <MemberAvatar key={member.id} member={member} />)}</div><div><h1>Your conversation</h1><p>Private between the two of you · changes to the wallpaper are shared</p></div></header>
+      <header className="chat-conversation-head"><div className="chat-member-faces">{members.map((member) => <MemberAvatar key={member.id} member={member} />)}</div><div><h1>Your conversation</h1><p>Private between the two of you · changes to the wallpaper are shared</p>{partner && <div className="chat-presence"><span className={`presence-dot ${partner.online ? 'online' : ''}`} />{formatPresence(partner)}</div>}</div></header>
       <section className="chat-messages" style={wallpaperStyle} aria-label="Conversation messages">
         {loading ? <div className="chat-state">Opening your conversation…</div> : messages.length === 0 ? <div className="chat-empty"><span>♡</span><h2>A little space for your words.</h2><p>Send the first message, or leave a voice note for your person.</p></div> : messages.map((message) => {
           const mine = message.senderId === user?.id;
@@ -260,6 +262,7 @@ export default function ChatPage() {
         <div ref={endRef} />
       </section>
       {error && <div className="form-error chat-error" role="alert">{error}</div>}
+      {presenceError && <div className="chat-presence-error" role="status">{presenceError}</div>}
       <form className="chat-composer" onSubmit={sendText}>
         <button type="button" className={`voice-record-button ${recording ? 'recording' : ''}`} onClick={recording ? stopRecording : startRecording} disabled={voiceBusy} aria-label={recording ? 'Stop recording voice note' : 'Record voice note'}>{recording ? <MicOff size={17} /> : <Mic size={17} />}</button>
         <div className="chat-input-wrap"><textarea value={text} onChange={(event) => setText(event.target.value)} maxLength={2000} rows={1} placeholder={recording ? `Recording voice note · ${formatDuration(recordingSeconds)} / 3:00` : 'Write a little something…'} disabled={recording || voiceBusy} aria-label="Message" onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} /><span>{recording ? 'Press the microphone to finish and send' : voiceBusy ? 'Sending your voice note…' : 'Enter to send · Shift + Enter for a new line'}</span></div>
@@ -271,7 +274,23 @@ export default function ChatPage() {
 }
 
 function MemberAvatar({ member, size = 'normal' }) {
-  return <span className={`chat-avatar ${size}`} title={member?.name || 'HideOUT member'}>{member?.avatarUrl ? <img src={member.avatarUrl} alt={`${member.name}'s profile`} /> : (member?.name?.slice(0, 1).toUpperCase() || '♡')}</span>;
+  const status = member?.online ? 'online' : member?.lastSeenAt ? formatPresence(member) : 'last seen unavailable';
+  return <span className={`chat-avatar ${size}`} title={`${member?.name || 'HideOUT member'} · ${status}`} aria-label={`${member?.name || 'HideOUT member'}, ${status}`}>{member?.avatarUrl ? <img src={member.avatarUrl} alt="" /> : (member?.name?.slice(0, 1).toUpperCase() || '♡')}{member?.online && <i className="chat-avatar-online" aria-hidden="true" />}</span>;
+}
+
+function formatPresence(member) {
+  if (member.online) return 'online';
+  if (!member.lastSeenAt) return 'last seen unavailable';
+  const date = new Date(member.lastSeenAt);
+  if (Number.isNaN(date.getTime())) return 'last seen unavailable';
+  const now = new Date();
+  const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(date);
+  const day = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(date);
+  const today = date.toDateString() === now.toDateString();
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).toDateString() === date.toDateString();
+  if (today) return `last seen today at ${time}`;
+  if (yesterday) return `last seen yesterday at ${time}`;
+  return `last seen ${day} at ${time}`;
 }
 
 function mergeMessages(current, incoming) {

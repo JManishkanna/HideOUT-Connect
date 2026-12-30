@@ -34,7 +34,7 @@ See `backend/.env.example` and `frontend/.env.example`. The API refuses to start
 
 Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` on the backend to enable private chat media. Profile images, shared wallpapers, and voice notes are uploaded as authenticated Cloudinary assets. The API returns signed private download links that expire after one hour, and all media records are scoped to the user's couple. No Cloudinary credential is sent to the browser. Images are limited to JPEG/PNG and 8 MiB; voice notes are limited to 20 MiB and three minutes.
 
-The private chat persists text and voice messages in PostgreSQL. The client refreshes messages and couple-wide profile/wallpaper settings every few seconds. Voice recording requires microphone permission and a secure browser context (HTTPS outside localhost). Production deployments must use HTTPS and a secure cookie domain; `REFRESH_COOKIE_SECURE` defaults to `true`.
+The private chat persists text and voice messages in PostgreSQL. The client refreshes messages and couple-wide profile/wallpaper settings every few seconds. Signed-in, visible app sessions send an authenticated presence heartbeat every 15 seconds; members appear online for 45 seconds after their latest heartbeat, then the couple-only profile response shows their last-seen time. Background tabs stop heartbeating and become offline after that window. Voice recording requires microphone permission and a secure browser context (HTTPS outside localhost). Production deployments must use HTTPS and a secure cookie domain; `REFRESH_COOKIE_SECURE` defaults to `true`.
 
 ## Vercel frontend deployment
 
@@ -54,6 +54,7 @@ The repository root contains `vercel.json` for deploying the Vite frontend from 
 - `POST /api/v1/chat/messages/voice` — upload a private voice note with duration metadata.
 - `GET`, `PUT`, and `DELETE /api/v1/chat/wallpaper` — read/change/remove the couple-shared chat wallpaper.
 - `GET /api/v1/profile/members`, `PUT /api/v1/profile/me/photo`, and `DELETE /api/v1/profile/me/photo` — view both couple profiles and manage the caller's photo.
+- `POST /api/v1/presence/heartbeat` — update the authenticated member's last-seen time; `/profile/members` includes `online` and `lastSeenAt` for the two members.
 - `GET /actuator/health` — health check.
 
 All shared-resource authorization is derived from the authenticated user; clients cannot choose a couple ID for these APIs.

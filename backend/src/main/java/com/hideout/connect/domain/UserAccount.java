@@ -36,6 +36,9 @@ public class UserAccount implements UserDetails {
     @Column(name = "profile_image_asset_id")
     private UUID profileImageAssetId;
 
+    @Column(name = "last_seen_at")
+    private Instant lastSeenAt;
+
     protected UserAccount() {}
 
     public UserAccount(String name, String email, String passwordHash, UUID coupleId) {
@@ -45,6 +48,7 @@ public class UserAccount implements UserDetails {
         this.passwordHash = passwordHash;
         this.coupleId = coupleId;
         this.createdAt = Instant.now();
+        this.lastSeenAt = this.createdAt;
     }
 
     public UUID getId() { return id; }
@@ -54,6 +58,8 @@ public class UserAccount implements UserDetails {
     public Instant getCreatedAt() { return createdAt; }
     public UUID getProfileImageAssetId() { return profileImageAssetId; }
     public void setProfileImageAssetId(UUID profileImageAssetId) { this.profileImageAssetId = profileImageAssetId; }
+    public Instant getLastSeenAt() { return lastSeenAt; }
+    public void markSeenAt(Instant lastSeenAt) { this.lastSeenAt = lastSeenAt; }
 
     @Override public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority("ROLE_USER"));

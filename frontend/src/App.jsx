@@ -9,7 +9,7 @@ import { restoreTheme } from './theme.js';
 import ChatPage from './ChatPage.jsx';
 
 function App() {
-  const { accessToken, user, couple, ready, setSession, setReady, clearSession } = useAuthStore();
+  const { accessToken, user, couple, ready, setSession, setReady, clearSession, setPresenceError } = useAuthStore();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -19,6 +19,26 @@ function App() {
       .then(({ data }) => setSession(data))
       .catch(() => setReady());
   }, [setReady, setSession]);
+
+  useEffect(() => {
+    if (!accessToken) return undefined;
+    let sending = false;
+    const heartbeat = () => {
+      if (document.visibilityState === 'hidden' || sending) return;
+      sending = true;
+      api.post('/presence/heartbeat')
+        .then(() => setPresenceError(null))
+        .catch(() => setPresenceError('Your online status could not be refreshed. Check your connection.'))
+        .finally(() => { sending = false; });
+    };
+    heartbeat();
+    const timer = window.setInterval(heartbeat, 15000);
+    document.addEventListener('visibilitychange', heartbeat);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', heartbeat);
+    };
+  }, [accessToken, setPresenceError]);
 
   async function submitAuth(path, payload) {
     setBusy(true);
