@@ -9,8 +9,10 @@ public record AppProperties(
         Jwt jwt,
         Refresh refresh,
         Cors cors,
-        String frontendUrl) {
+        String frontendUrl,
+        Cupid cupid) {
     public record Jwt(String secret, Duration accessTtl) {}
     public record Refresh(Duration ttl, boolean cookieSecure) {}
     public record Cors(List<String> origins) {}
+    public record Cupid(String apiKey, String model, String baseUrl, Duration timeout) {}
 }

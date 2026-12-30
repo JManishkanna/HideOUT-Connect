@@ -4,6 +4,8 @@ import { ArrowRight, Heart, LockKeyhole, LogOut, Menu, Plus, ShieldCheck, Sparkl
 import { AnimatePresence, motion } from 'framer-motion';
 import api from './api.js';
 import { useAuthStore } from './store/auth.js';
+import CupidPage from './CupidPage.jsx';
+import { restoreTheme } from './theme.js';
 
 function App() {
   const { accessToken, user, couple, ready, setSession, setReady, clearSession } = useAuthStore();
@@ -11,6 +13,7 @@ function App() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    restoreTheme();
     api.post('/auth/refresh')
       .then(({ data }) => setSession(data))
       .catch(() => setReady());
@@ -46,6 +49,7 @@ function App() {
       <Route path="/register" element={accessToken ? <Navigate to="/home" replace /> : <AuthPage mode="register" onSubmit={submitAuth} error={error} busy={busy} />} />
       <Route path="/invite/:token" element={accessToken ? <Navigate to="/home" replace /> : <AuthPage mode="invite" onSubmit={submitAuth} error={error} busy={busy} />} />
       <Route path="/home" element={accessToken ? <Home user={user} couple={couple} onLogout={logout} /> : <Navigate to="/login" replace />} />
+      <Route path="/cupid" element={accessToken ? <CupidPage /> : <Navigate to="/login" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
@@ -149,11 +153,12 @@ function Home({ user, couple, onLogout }) {
       setInviteError('Clipboard access is unavailable. You can copy the invitation URL from the field.');
     }
   }
-  return <main className="home-shell"><header className="home-topbar"><Brand compact /><div className="home-user"><span>{user?.name?.slice(0, 1).toUpperCase()}</span><strong>{user?.name}</strong><button className="icon-button" onClick={onLogout} aria-label="Sign out"><LogOut size={17} /></button></div></header>
+  return <main className="home-shell"><header className="home-topbar"><Brand compact /><nav className="home-nav"><Link to="/cupid"><Sparkles size={15} /> Cupid</Link></nav><div className="home-user"><span>{user?.name?.slice(0, 1).toUpperCase()}</span><strong>{user?.name}</strong><button className="icon-button" onClick={onLogout} aria-label="Sign out"><LogOut size={17} /></button></div></header>
     <section className="home-content"><div className="home-eyebrow"><Sparkles size={15} /> YOUR PRIVATE SPACE</div><h1>Welcome to your<br /><em>little somewhere.</em></h1><p className="home-welcome">This is the beginning of something that belongs to both of you.</p>
       <div className="space-card"><div className="space-icon"><Heart size={21} /></div><div className="space-details"><span className="space-kicker">YOUR HIDEOUT</span><h2>{couple?.name || 'A space for two'}</h2><p>{couple?.memberCount === 2 ? 'The two of you are together here.' : 'Your space is ready. Invite your person to make it yours.'}</p></div><div className="space-status"><span /> PRIVATE</div></div>
       {couple?.memberCount === 1 && <section className="invite-card"><div className="invite-copy"><div className="eyebrow"><span className="eyebrow-line" /> The next little step</div><h2>Invite your <em>person.</em></h2><p>Your invitation is private, can only be used once, and expires in seven days.</p>{invite && <div className="invite-url"><input aria-label="Invitation URL" readOnly value={invite.url} /><button className="button button-outline" onClick={copyInvite}>{invite.copied ? 'Copied' : 'Copy link'}</button></div>}{inviteError && <p className="form-error" role="alert">{inviteError}</p>}</div><button className="button button-primary" onClick={createInvite} disabled={loadingInvite}>{invite ? 'Create another invitation' : loadingInvite ? 'Preparing…' : 'Create invitation'} <Plus size={16} /></button></section>}
       {couple?.memberCount === 2 && <div className="together-card"><div className="together-heart"><Heart size={20} /></div><div><h2>Your HideOUT is yours now.</h2><p>A calm place for the little moments. More of your shared world is on its way.</p></div></div>}
+      <Link to="/cupid" className="cupid-home-card"><span className="cupid-home-icon"><Sparkles size={18} /></span><span><strong>Need a little inspiration?</strong><small>Ask Cupid for game hints, chat drafts, or a theme made for you.</small></span><ArrowRight size={16} /></Link>
       <div className="home-footnote"><LockKeyhole size={14} /> Only the two invited members can access this space.</div>
     </section>
   </main>;

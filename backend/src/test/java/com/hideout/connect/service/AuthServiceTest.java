@@ -45,7 +45,9 @@ class AuthServiceTest {
                         new AppProperties.Jwt("01234567890123456789012345678901", java.time.Duration.ofMinutes(15)),
                         new AppProperties.Refresh(java.time.Duration.ofDays(30), false),
                         new AppProperties.Cors(java.util.List.of("http://localhost:5173")),
-                        "http://localhost:5173"));
+                        "http://localhost:5173",
+                        new AppProperties.Cupid("", "gpt-4o-mini", "https://api.openai.com/v1",
+                                java.time.Duration.ofSeconds(20))));
     }
 
     @Test

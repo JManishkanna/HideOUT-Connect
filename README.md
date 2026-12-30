@@ -28,7 +28,7 @@ The API listens on `http://localhost:8080`; the web client listens on `http://lo
 
 ## Configuration
 
-See `backend/.env.example` and `frontend/.env.example`. The API refuses to start without a sufficiently long signing secret. Production deployments must use HTTPS and a secure cookie domain; `REFRESH_COOKIE_SECURE` defaults to `true`.
+See `backend/.env.example` and `frontend/.env.example`. The API refuses to start without a sufficiently long signing secret. Set `CUPID_API_KEY` on the backend to enable Cupid; the key is never sent to or stored in the browser. `CUPID_MODEL`, `CUPID_BASE_URL`, and `CUPID_TIMEOUT` configure an OpenAI-compatible chat-completions provider. Without a key, Cupid shows a setup response instead of a fake answer. Cupid only receives the text the user explicitly submits, does not read chat/game state, and does not persist prompts. Production deployments must use HTTPS and a secure cookie domain; `REFRESH_COOKIE_SECURE` defaults to `true`.
 
 ## Vercel frontend deployment
 
@@ -43,6 +43,7 @@ The repository root contains `vercel.json` for deploying the Vite frontend from 
 - `POST /api/v1/invitations/accept` — create the invited second account.
 - `POST /api/v1/invitations` — create a single-use invitation (authenticated).
 - `GET /api/v1/couple` — retrieve the authenticated member's own space.
+- `POST /api/v1/cupid/assist` — request game guidance, a chat draft, or a theme palette (authenticated).
 - `GET /actuator/health` — health check.
 
 All shared-resource authorization is derived from the authenticated user; clients cannot choose a couple ID for these APIs.
