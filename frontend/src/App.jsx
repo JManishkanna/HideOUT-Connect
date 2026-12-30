@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
-import { ArrowRight, Heart, LockKeyhole, LogOut, Menu, Plus, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { ArrowRight, Heart, LockKeyhole, LogOut, Menu, MessageCircle, Plus, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import api from './api.js';
 import { useAuthStore } from './store/auth.js';
 import CupidPage from './CupidPage.jsx';
 import { restoreTheme } from './theme.js';
+import ChatPage from './ChatPage.jsx';
 
 function App() {
   const { accessToken, user, couple, ready, setSession, setReady, clearSession } = useAuthStore();
@@ -50,6 +51,7 @@ function App() {
       <Route path="/invite/:token" element={accessToken ? <Navigate to="/home" replace /> : <AuthPage mode="invite" onSubmit={submitAuth} error={error} busy={busy} />} />
       <Route path="/home" element={accessToken ? <Home user={user} couple={couple} onLogout={logout} /> : <Navigate to="/login" replace />} />
       <Route path="/cupid" element={accessToken ? <CupidPage /> : <Navigate to="/login" replace />} />
+      <Route path="/chat" element={accessToken ? <ChatPage /> : <Navigate to="/login" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
@@ -153,7 +155,7 @@ function Home({ user, couple, onLogout }) {
       setInviteError('Clipboard access is unavailable. You can copy the invitation URL from the field.');
     }
   }
-  return <main className="home-shell"><header className="home-topbar"><Brand compact /><nav className="home-nav"><Link to="/cupid"><Sparkles size={15} /> Cupid</Link></nav><div className="home-user"><span>{user?.name?.slice(0, 1).toUpperCase()}</span><strong>{user?.name}</strong><button className="icon-button" onClick={onLogout} aria-label="Sign out"><LogOut size={17} /></button></div></header>
+  return <main className="home-shell"><header className="home-topbar"><Brand compact /><nav className="home-nav"><Link to="/chat"><MessageCircle size={15} /> Chat</Link><Link to="/cupid"><Sparkles size={15} /> Cupid</Link></nav><div className="home-user"><span>{user?.name?.slice(0, 1).toUpperCase()}</span><strong>{user?.name}</strong><button className="icon-button" onClick={onLogout} aria-label="Sign out"><LogOut size={17} /></button></div></header>
     <section className="home-content"><div className="home-eyebrow"><Sparkles size={15} /> YOUR PRIVATE SPACE</div><h1>Welcome to your<br /><em>little somewhere.</em></h1><p className="home-welcome">This is the beginning of something that belongs to both of you.</p>
       <div className="space-card"><div className="space-icon"><Heart size={21} /></div><div className="space-details"><span className="space-kicker">YOUR HIDEOUT</span><h2>{couple?.name || 'A space for two'}</h2><p>{couple?.memberCount === 2 ? 'The two of you are together here.' : 'Your space is ready. Invite your person to make it yours.'}</p></div><div className="space-status"><span /> PRIVATE</div></div>
       {couple?.memberCount === 1 && <section className="invite-card"><div className="invite-copy"><div className="eyebrow"><span className="eyebrow-line" /> The next little step</div><h2>Invite your <em>person.</em></h2><p>Your invitation is private, can only be used once, and expires in seven days.</p>{invite && <div className="invite-url"><input aria-label="Invitation URL" readOnly value={invite.url} /><button className="button button-outline" onClick={copyInvite}>{invite.copied ? 'Copied' : 'Copy link'}</button></div>}{inviteError && <p className="form-error" role="alert">{inviteError}</p>}</div><button className="button button-primary" onClick={createInvite} disabled={loadingInvite}>{invite ? 'Create another invitation' : loadingInvite ? 'Preparing…' : 'Create invitation'} <Plus size={16} /></button></section>}

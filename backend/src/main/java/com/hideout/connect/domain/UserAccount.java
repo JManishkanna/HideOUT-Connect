@@ -33,6 +33,9 @@ public class UserAccount implements UserDetails {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    @Column(name = "profile_image_asset_id")
+    private UUID profileImageAssetId;
+
     protected UserAccount() {}
 
     public UserAccount(String name, String email, String passwordHash, UUID coupleId) {
@@ -49,6 +52,8 @@ public class UserAccount implements UserDetails {
     public String getEmail() { return email; }
     public UUID getCoupleId() { return coupleId; }
     public Instant getCreatedAt() { return createdAt; }
+    public UUID getProfileImageAssetId() { return profileImageAssetId; }
+    public void setProfileImageAssetId(UUID profileImageAssetId) { this.profileImageAssetId = profileImageAssetId; }
 
     @Override public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority("ROLE_USER"));

@@ -1,6 +1,10 @@
 spring:
   application:
     name: hideout-connect
+  servlet:
+    multipart:
+      max-file-size: 21MB
+      max-request-size: 22MB
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/hideout}
     username: ${SPRING_DATASOURCE_USERNAME:hideout}
@@ -46,3 +50,10 @@ app:
     model: ${CUPID_MODEL:gpt-4o-mini}
     base-url: ${CUPID_BASE_URL:https://api.openai.com/v1}
     timeout: ${CUPID_TIMEOUT:PT20S}
+  cloudinary:
+    cloud-name: ${CLOUDINARY_CLOUD_NAME:}
+    api-key: ${CLOUDINARY_API_KEY:}
+    api-secret: ${CLOUDINARY_API_SECRET:}
+    base-url: ${CLOUDINARY_BASE_URL:https://api.cloudinary.com/v1_1}
+    image-max-bytes: ${CLOUDINARY_IMAGE_MAX_BYTES:8388608}
+    voice-max-bytes: ${CLOUDINARY_VOICE_MAX_BYTES:20971520}

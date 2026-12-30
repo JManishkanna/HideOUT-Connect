@@ -47,7 +47,9 @@ class AuthServiceTest {
                         new AppProperties.Cors(java.util.List.of("http://localhost:5173")),
                         "http://localhost:5173",
                         new AppProperties.Cupid("", "gpt-4o-mini", "https://api.openai.com/v1",
-                                java.time.Duration.ofSeconds(20))));
+                                java.time.Duration.ofSeconds(20)),
+                        new AppProperties.Cloudinary("", "", "", "https://api.cloudinary.com/v1_1",
+                                8_388_608, 20_971_520)));
     }
 
     @Test

@@ -19,6 +19,9 @@ public class Couple {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    @Column(name = "chat_wallpaper_asset_id")
+    private UUID chatWallpaperAssetId;
+
     protected Couple() {}
 
     public Couple(String name) {
@@ -30,4 +33,6 @@ public class Couple {
     public UUID getId() { return id; }
     public String getName() { return name; }
     public Instant getCreatedAt() { return createdAt; }
+    public UUID getChatWallpaperAssetId() { return chatWallpaperAssetId; }
+    public void setChatWallpaperAssetId(UUID chatWallpaperAssetId) { this.chatWallpaperAssetId = chatWallpaperAssetId; }
 }

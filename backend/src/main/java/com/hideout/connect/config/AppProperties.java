@@ -10,9 +10,12 @@ public record AppProperties(
         Refresh refresh,
         Cors cors,
         String frontendUrl,
-        Cupid cupid) {
+        Cupid cupid,
+        Cloudinary cloudinary) {
     public record Jwt(String secret, Duration accessTtl) {}
     public record Refresh(Duration ttl, boolean cookieSecure) {}
     public record Cors(List<String> origins) {}
     public record Cupid(String apiKey, String model, String baseUrl, Duration timeout) {}
+    public record Cloudinary(String cloudName, String apiKey, String apiSecret, String baseUrl,
+            long imageMaxBytes, long voiceMaxBytes) {}
 }
