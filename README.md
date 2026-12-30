@@ -30,6 +30,10 @@ The API listens on `http://localhost:8080`; the web client listens on `http://lo
 
 See `backend/.env.example` and `frontend/.env.example`. The API refuses to start without a sufficiently long signing secret. Production deployments must use HTTPS and a secure cookie domain; `REFRESH_COOKIE_SECURE` defaults to `true`.
 
+## Vercel frontend deployment
+
+The repository root contains `vercel.json` for deploying the Vite frontend from `frontend/`. Import `JManishkanna/HideOUT-Connect` into Vercel and set the project environment variable `VITE_API_URL` to the HTTPS URL of the deployed backend followed by `/api/v1` (for example, `https://api.example.com/api/v1`). Configure the backend's `APP_CORS_ORIGINS` with the exact Vercel site origin and `APP_FRONTEND_URL` with the Vercel site URL. The frontend is not fully integrated until the backend is deployed and these origins are configured.
+
 ## API
 
 - `POST /api/v1/auth/register` — create the first account and private space.
