@@ -1,0 +1,44 @@
+# HideOUT-connect
+
+Your world. Your person. Your HideOUT.
+
+HideOUT-connect is an invite-only private space for exactly two people. The initial milestone establishes the Midnight Sanctuary design system and the secure account, session, and invitation foundation.
+
+## Phase 1 status
+
+- React/Vite responsive shell, landing, sign-in, first-account setup, invite acceptance, and connected-space home.
+- Spring Boot API with PostgreSQL/Flyway, BCrypt passwords, short-lived JWT access tokens, rotating opaque refresh tokens in HttpOnly cookies, and one-time expiring invitations.
+- Registration is restricted: only the first account can create a space; the second account must use its invitation. Each space is capped at two members.
+
+Chat, games, memories, location, Google Meet, and the remaining product areas are not implemented in this milestone.
+
+## Requirements
+
+- Java 21+, Maven 3.9+, PostgreSQL 16+
+- Node.js 20.19+ or 22.12+, npm
+
+## Local development
+
+1. Copy `backend/.env.example` to `backend/.env` and set a long random `JWT_SECRET` (at least 32 bytes). Configure the PostgreSQL URL and credentials if not using the Compose defaults.
+2. Start PostgreSQL with `docker compose up -d postgres`.
+3. Start the API: `cd backend && mvn spring-boot:run`.
+4. Copy `frontend/.env.example` to `frontend/.env`, then run `cd frontend && npm install && npm run dev`.
+
+The API listens on `http://localhost:8080`; the web client listens on `http://localhost:5173`. Flyway applies migrations on API startup. The first user registers from the landing page and can then generate a private invitation from the home screen.
+
+## Configuration
+
+See `backend/.env.example` and `frontend/.env.example`. The API refuses to start without a sufficiently long signing secret. Production deployments must use HTTPS and a secure cookie domain; `REFRESH_COOKIE_SECURE` defaults to `true`.
+
+## API
+
+- `POST /api/v1/auth/register` — create the first account and private space.
+- `POST /api/v1/auth/login` — authenticate.
+- `POST /api/v1/auth/refresh` — rotate the refresh cookie and issue a new access token.
+- `POST /api/v1/auth/logout` — revoke the refresh token.
+- `POST /api/v1/invitations/accept` — create the invited second account.
+- `POST /api/v1/invitations` — create a single-use invitation (authenticated).
+- `GET /api/v1/couple` — retrieve the authenticated member's own space.
+- `GET /actuator/health` — health check.
+
+All shared-resource authorization is derived from the authenticated user; clients cannot choose a couple ID for these APIs.
